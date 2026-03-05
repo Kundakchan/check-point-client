@@ -1,0 +1,29 @@
+# Deb пакеты
+*.deb
+
+# Архивы
+*.tar.gz
+*.zip
+
+# Временные файлы
+*.log
+*~
+*.swp
+*.swo
+
+# Резервные копии
+*.bak
+*.backup
+
+# ОС файлы
+.DS_Store
+Thumbs.db
+
+# Editor файлы
+.vscode/
+.idea/
+*.sublime-*
+
+# Тестовые файлы
+tmp/
+test/
