@@ -1,0 +1,25 @@
+[Unit]
+Description=Komus VPN Manager
+Documentation=man:komus(1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+ExecStart=/usr/bin/komus up
+ExecStop=/usr/bin/komus down
+ExecReload=/usr/bin/komus restart
+PIDFile=%t/komus-vpn/komus-vpn.pid
+Restart=on-failure
+RestartSec=10
+
+# Безопасность
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

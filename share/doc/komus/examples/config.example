@@ -1,0 +1,23 @@
+# Пример файла конфигурации Komus VPN Manager
+#
+# Этот файл создаётся автоматически при первом запуске 'komus up'
+# Вы можете создать его вручную, но рекомендуется использовать мастер настройки
+#
+# Расположение: ~/.config/komus-vpn/config
+
+# Версия формата конфигурации
+CONFIG_VERSION="2"
+
+# Адрес VPN сервера (хост)
+VPN_HOST="vpn-gw-2.komus.net"
+
+# Имя пользователя для аутентификации
+VPN_USER="your_username"
+
+# Метод аутентификации:
+#   1 - Username Password
+#   2 - Local_Contractors
+#   3 - Standard
+AUTH_METHOD="1"
+
+# Примечание: пароль хранится отдельно в файле ~/.config/komus-vpn/.credentials

@@ -1,0 +1,121 @@
+#!/bin/bash
+#==============================================================================
+# postinst - Скрипт после установки пакета komus-vpn
+#==============================================================================
+
+set -e
+
+# Цвета для вывода
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
+NC='\033[0m'
+
+echo ""
+echo -e "${MAGENTA}╔════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${MAGENTA}║        Komus VPN Manager v3.0 - Установлен                ║${NC}"
+echo -e "${MAGENTA}╚════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+#------------------------------------------------------------------------------
+# Установка прав на исполняемые файлы
+#------------------------------------------------------------------------------
+
+# Основной скрипт
+if [ -f /usr/bin/komus ]; then
+    chmod 755 /usr/bin/komus
+fi
+
+# Библиотека
+if [ -d /usr/lib/komus ]; then
+    chmod 755 /usr/lib/komus
+    for file in /usr/lib/komus/*.sh; do
+        [ -f "$file" ] && chmod 644 "$file"
+    done
+    [ -f /usr/lib/komus/komus-connect.exp ] && chmod 755 /usr/lib/komus/komus-connect.exp
+fi
+
+# Bash completion
+if [ -f /etc/bash_completion.d/komus ]; then
+    chmod 644 /etc/bash_completion.d/komus
+fi
+
+echo -e "${GREEN}✅ Файлы установлены:${NC}"
+echo -e "   ${BLUE}/usr/bin/komus${NC}                 - Исполняемый файл"
+echo -e "   ${BLUE}/usr/lib/komus/${NC}                - Библиотека"
+echo -e "   ${BLUE}/etc/bash_completion.d/komus${NC}   - Автодополнение"
+echo ""
+
+#------------------------------------------------------------------------------
+# Проверка зависимостей
+#------------------------------------------------------------------------------
+
+echo -e "${YELLOW}Проверка зависимостей...${NC}"
+
+# Проверка expect
+if ! command -v expect &>/dev/null; then
+    echo -e "${RED}⚠️  Зависимость 'expect' не установлена${NC}"
+    echo -e "   Установите: ${CYAN}sudo apt install expect${NC}"
+    echo ""
+else
+    echo -e "${GREEN}✅ expect установлен${NC}"
+fi
+
+# Проверка cp_client
+if command -v cp_client &>/dev/null; then
+    echo -e "${GREEN}✅ cp_client найден${NC}"
+elif [ -f /usr/bin/cp_client ]; then
+    echo -e "${GREEN}✅ cp_client найден (/usr/bin/cp_client)${NC}"
+elif [ -f /opt/CP/cp_client ]; then
+    echo -e "${GREEN}✅ cp_client найден (/opt/CP/cp_client)${NC}"
+else
+    echo -e "${YELLOW}⚠️  cp_client не найден${NC}"
+    echo -e "   Установите Check Point VPN клиент"
+    echo ""
+fi
+
+echo ""
+
+#------------------------------------------------------------------------------
+# Активация bash completion
+#------------------------------------------------------------------------------
+
+# Пытаемся обновить bash completion
+if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion 2>/dev/null || true
+fi
+
+echo -e "${CYAN}📝 Для активации автодополнения выполните:${NC}"
+echo -e "   source /etc/bash_completion.d/komus"
+echo ""
+echo -e "   ${BLUE}Или перезапустите терминал${NC}"
+echo ""
+
+#------------------------------------------------------------------------------
+# Информация о первом запуске
+#------------------------------------------------------------------------------
+
+echo -e "${CYAN}🚀 Использование:${NC}"
+echo ""
+echo -e "   ${GREEN}komus up${NC}       # Подключиться (при первом запуске спросит настройки)"
+echo -e "   ${GREEN}komus down${NC}     # Отключиться"
+echo -e "   ${GREEN}komus status${NC}   # Показать статус"
+echo -e "   ${GREEN}komus config${NC}   # Изменить настройки"
+echo -e "   ${GREEN}komus diagnose${NC} # Диагностика"
+echo -e "   ${GREEN}komus help${NC}     # Справка"
+echo ""
+
+echo -e "${CYAN}💡 При первом запуске 'komus up' будет запрошено:${NC}"
+echo "   • Адрес VPN сервера"
+echo "   • Логин"
+echo "   • Метод аутентификации"
+echo "   • Пароль"
+echo ""
+
+echo -e "${MAGENTA}════════════════════════════════════════════════════════════${NC}"
+echo ""
+
+exit 0

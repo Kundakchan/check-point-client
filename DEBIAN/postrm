@@ -1,0 +1,77 @@
+#!/bin/bash
+#==============================================================================
+# postrm - Скрипт после удаления пакета komus-vpn
+#==============================================================================
+
+set -e
+
+echo ""
+echo "Завершение удаления Komus VPN Manager..."
+echo ""
+
+#------------------------------------------------------------------------------
+# При purge удаляем пользовательские конфигурации
+#------------------------------------------------------------------------------
+
+if [ "$1" = "purge" ]; then
+    echo "Полное удаление (purge)..."
+    echo "Удаление пользовательских данных..."
+    echo ""
+
+    # Удаляем конфигурации всех пользователей
+    for home in /home/*; do
+        if [ -d "$home" ]; then
+            config_dir="$home/.config/komus-vpn"
+            if [ -d "$config_dir" ]; then
+                echo "   Удаление: $config_dir"
+                rm -rf "$config_dir" 2>/dev/null || true
+            fi
+        fi
+    done
+
+    # Удаляем из skel (если копировали туда)
+    if [ -d /etc/skel/.config/komus-vpn ]; then
+        rm -rf /etc/skel/.config/komus-vpn
+        echo "   Удалено: /etc/skel/.config/komus-vpn"
+    fi
+
+    # Удаляем runtime файлы
+    for run_dir in /run/user/*/komus-vpn; do
+        if [ -d "$run_dir" ]; then
+            rm -rf "$run_dir"
+            echo "   Удалено: $run_dir"
+        fi
+    done
+
+    # Удаляем временные файлы
+    rm -f /tmp/komus-vpn.pid 2>/dev/null || true
+    rm -f /tmp/komus-vpn.log 2>/dev/null || true
+    rm -f /tmp/komus-vpn.lock 2>/dev/null || true
+
+    echo ""
+    echo "✅ Пользовательские данные удалены"
+fi
+
+#------------------------------------------------------------------------------
+# Обновляем bash completion
+#------------------------------------------------------------------------------
+
+if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion 2>/dev/null || true
+fi
+
+echo ""
+echo "✅ Komus VPN Manager удалён"
+echo ""
+
+# Подсказка о ручном удалении конфигов (если не purge)
+if [ "$1" != "purge" ]; then
+    echo "ℹ️  Пользовательские настройки сохранены в:"
+    echo "   ~/.config/komus-vpn/"
+    echo ""
+    echo "   Для полного удаления выполните:"
+    echo "   rm -rf ~/.config/komus-vpn"
+    echo ""
+fi
+
+exit 0

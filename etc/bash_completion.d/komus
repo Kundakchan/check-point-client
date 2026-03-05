@@ -1,0 +1,110 @@
+# bash_completion - Komus VPN Manager
+# Автодополнение команд и опций для komus
+#
+# Установка:
+#   source /etc/bash_completion.d/komus
+#   или добавьте в ~/.bashrc
+#
+# Для system-wide установки поместите этот файл в:
+#   /usr/share/bash-completion/completions/komus
+#   /etc/bash_completion.d/komus
+
+# Guard: предотвращаем повторную загрузку
+[[ -n ${_KOMUS_COMPLETION:-} ]] && return 0
+readonly _KOMUS_COMPLETION=1
+
+#------------------------------------------------------------------------------
+# Основная функция автодополнения
+#------------------------------------------------------------------------------
+_komus_completion() {
+    local cur prev words cword
+    _init_completion -s || return
+
+    # Команды с описаниями
+    local -a commands=(
+        up
+        down
+        status
+        restart
+        config
+        password
+        backup
+        restore
+        reset
+        diagnose
+        monitor
+        version
+        help
+    )
+
+    # Глобальные опции
+    local -a options=(
+        -h
+        --help
+        -V
+        --version
+    )
+
+    # Определяем текущую команду
+    local command=""
+    local i=1
+    while [[ $i -lt $cword ]]; do
+        if [[ ${words[$i]} != -* ]]; then
+            command=${words[$i]}
+            break
+        fi
+        ((i++))
+    done
+
+    # Автодополнение в зависимости от контекста
+    case $command in
+        "")
+            # Первая позиция: команда или глобальная опция
+            if [[ $cur == -* ]]; then
+                COMPREPLY=($(compgen -W "${options[*]}" -- "$cur"))
+            else
+                COMPREPLY=($(compgen -W "${commands[*]}" -- "$cur"))
+            fi
+            ;;
+
+        backup)
+            # Дополняем имена файлов .tar.gz
+            _filedir tar.gz
+            ;;
+
+        restore)
+            # Дополняем имена файлов .tar.gz
+            _filedir tar.gz
+            ;;
+
+        monitor)
+            # Дополняем число секунд
+            if [[ $cur =~ ^[0-9]*$ ]]; then
+                COMPREPLY=($(compgen -W "1 2 3 5 10 30 60" -- "$cur"))
+            fi
+            ;;
+
+        up|down|status|restart|config|password|reset|diagnose|version|help)
+            # Для этих команд нет дополнительных аргументов
+            COMPREPLY=()
+            ;;
+
+        *)
+            # Неизвестная команда - предлагаем команды
+            COMPREPLY=($(compgen -W "${commands[*]}" -- "$cur"))
+            ;;
+    esac
+
+    return 0
+}
+
+#------------------------------------------------------------------------------
+# Регистрация автодополнения
+#------------------------------------------------------------------------------
+complete -F _komus_completion -o bashdefault -o default -o nospace komus
+
+# Алиасы для удобства
+alias kvpn='komus' 2>/dev/null || true
+
+# Автодополнение для алиаса
+complete -F _komus_completion -o bashdefault -o default -o nospace kvpn 2>/dev/null || true

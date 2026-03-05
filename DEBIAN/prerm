@@ -1,0 +1,48 @@
+#!/bin/bash
+#==============================================================================
+# prerm - Скрипт перед удалением пакета komus-vpn
+#==============================================================================
+
+set -e
+
+echo ""
+echo "Удаление Komus VPN Manager..."
+echo ""
+
+#------------------------------------------------------------------------------
+# Остановка VPN подключения
+#------------------------------------------------------------------------------
+
+# Проверяем и останавливаем активные VPN соединения
+if pgrep -f "cp_client.*komus" >/dev/null 2>&1; then
+    echo "Остановка активных VPN подключений..."
+    pkill -f "cp_client.*komus" 2>/dev/null || true
+    sleep 2
+
+    # Если процессы остались, убиваем принудительно
+    if pgrep -f "cp_client.*komus" >/dev/null 2>&1; then
+        echo "Принудительное завершение..."
+        pkill -9 -f "cp_client.*komus" 2>/dev/null || true
+    fi
+fi
+
+# Также проверяем по PID файлам
+for pidfile in /run/user/*/komus-vpn.pid /tmp/komus-vpn.pid; do
+    if [ -f "$pidfile" ]; then
+        pid=$(cat "$pidfile" 2>/dev/null)
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            echo "Завершение процесса $pid..."
+            kill "$pid" 2>/dev/null || true
+        fi
+        rm -f "$pidfile" 2>/dev/null || true
+    fi
+done
+
+# Удаляем lock файлы
+rm -f /run/user/*/komus-vpn.lock 2>/dev/null || true
+rm -f /tmp/komus-vpn.lock 2>/dev/null || true
+
+echo "✅ VPN подключения остановлены"
+echo ""
+
+exit 0

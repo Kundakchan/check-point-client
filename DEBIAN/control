@@ -1,0 +1,38 @@
+Package: komus-vpn
+Version: 3.0.0
+Section: net
+Priority: optional
+Architecture: all
+Depends: expect (>= 5.45), bash (>= 4.0), procps
+Recommends: curl
+Suggests: openssl
+Maintainer: Kundakchan <kundakchan@example.com>
+Homepage: https://github.com/Kundakchan/check-point-client
+Vcs-Git: https://github.com/Kundakchan/check-point-client.git
+Vcs-Browser: https://github.com/Kundakchan/check-point-client
+Description: Komus VPN Connection Manager
+ Автоматизация подключения к VPN Komus с помощью Check Point клиента.
+ .
+ Komus VPN Manager - это CLI утилита для управления VPN подключениями,
+ предоставляющая простой и интуитивно понятный интерфейс.
+ .
+ Особенности:
+  - Интерактивный мастер настройки при первом запуске
+  - Безопасное хранение учётных данных
+  - Автоматическое переподключение при разрыве связи
+  - Мониторинг и диагностика подключения
+  - Резервное копирование и восстановление настроек
+  - Bash completion для автодополнения команд
+ .
+ Команды:
+  komus up       - подключиться к VPN
+  komus down     - отключиться от VPN
+  komus status   - проверить статус подключения
+  komus restart  - переподключиться
+  komus config   - изменить настройки
+  komus diagnose - диагностика системы
+  komus help     - показать справку
+ .
+ Настройки сохраняются в:
+  ~/.config/komus-vpn/config        - конфигурация
+  ~/.config/komus-vpn/.credentials  - пароль (с правами 600)
